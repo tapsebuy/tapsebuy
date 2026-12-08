@@ -1,1 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="catb8Kw7iFmAkEW-7PxA2EpRdYuaDTdO0m77e7Mi2TA" />
+    <title>TapseBuy — Curated Amazon Deals & Finds</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23060b14'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%2306b6d4' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, sans-serif' font-weight='900' font-size='28' fill='%23ffffff'%3ET%3Ctspan fill='%2306b6d4'%3EB%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg: #060b14;
+            --surface: #0c1526;
+            --card: #111d33;
+            --cyan: #06b6d4;
+            --cyan-light: #22d3ee;
+            --cyan-glow: rgba(6, 182, 212, 0.26);
+            --emerald: #10b981;
+            --red: #e11d48;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(148, 163, 184, 0.16);
+            --accent-border: rgba(6, 182, 212, 0.32);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+
+        /* Sticky Header with Exact Centered Brand */
+        header { position: sticky; top: 0; z-index: 100; background: rgba(6, 11, 20, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4); }
+        .top-bar { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; min-height: 54px; }
+        .menu-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; font-size: 1.2rem; color: var(--text); cursor: pointer; width: 36px; height: 34px; display: flex; align-items: center; justify-content: center; transition: border-color 0.2s; z-index: 2; }
+        .menu-btn:active { border-color: var(--cyan); }
+        
+        .brand { position: absolute; left: 50%; transform: translateX(-50%); text-decoration: none; font-size: 1.48rem; font-weight: 900; color: #ffffff; letter-spacing: -0.6px; white-space: nowrap; }
+        .brand span { color: var(--cyan); }
+
+        .yt-btn { display: flex; align-items: center; justify-content: center; background: #dc2626; width: 36px; height: 26px; border-radius: 7px; text-decoration: none; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35); z-index: 2; }
+        .yt-btn svg { width: 15px; height: 15px; fill: #fff; }
+
+        /* Search Bar */
+        .search-wrap { padding: 0 16px 10px 16px; display: flex; justify-content: center; }
+        .search-box { position: relative; width: 100%; max-width: 480px; }
+        .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--muted); fill: none; stroke-width: 2.2; pointer-events: none; }
+        .search-box input { width: 100%; padding: 8px 34px 8px 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-size: 0.84rem; outline: none; color: #fff; transition: 0.2s; }
+        .search-box input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.14); }
+        .clear-search { display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: var(--card); border: 1px solid var(--border); color: var(--cyan); width: 18px; height: 18px; border-radius: 50%; font-size: 0.68rem; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; }
+        .clear-search.show { display: flex; }
+
+        /* Mode Tabs */
+        .mode-tabs { display: flex; border-top: 1px solid var(--border); background: rgba(12, 21, 38, 0.6); }
+        .mode-tab { flex: 1; text-align: center; padding: 10px 0; font-size: 0.88rem; font-weight: 700; color: var(--muted); background: none; border: none; border-bottom: 2.5px solid transparent; cursor: pointer; transition: 0.2s; }
+        .mode-tab.active { color: var(--cyan-light); border-bottom-color: var(--cyan); background: rgba(6, 182, 212, 0.08); }
+
+        /* Left Drawer */
+        .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(2px); z-index: 200; }
+        .drawer-overlay.open { display: block; }
+        .drawer { position: fixed; top: 0; left: -275px; width: 265px; height: 100%; background: var(--surface); z-index: 210; transition: left 0.25s ease; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+        .drawer.open { left: 0; }
+        .drawer-head { background: #030711; padding: 18px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .drawer-head span { font-size: 1.25rem; font-weight: 900; }
+        .drawer-head span b { color: var(--cyan); }
+        .drawer-close { background: var(--card); border: 1px solid var(--border); color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+        .drawer-list { list-style: none; padding: 8px 0; overflow-y: auto; flex: 1; }
+        .drawer-item { width: 100%; text-align: left; background: none; border: none; padding: 13px 18px; font-size: 0.92rem; font-weight: 600; color: #fff; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; }
+        .sub-cat-list { display: none; background: #070d1a; }
+        .sub-cat-list.open { display: block; }
+        .sub-cat-btn { width: 100%; text-align: left; background: none; border: none; padding: 10px 18px 10px 30px; font-size: 0.84rem; color: var(--muted); cursor: pointer; }
+        .drawer-foot { padding: 14px 16px; border-top: 1px solid var(--border); font-size: 0.7rem; color: var(--muted); background: #040812; }
+
+        @keyframes shineSweep { 0% { transform: translateX(-130%) skewX(-20deg); } 45%, 100% { transform: translateX(240%) skewX(-20deg); } }
+
+        /* #5 Pop-Out + #13 3D Coverflow */
+        .cf-stage { position: relative; padding: 26px 0 8px 0; perspective: 1000px; overflow: hidden; }
+        .cf-viewport { position: relative; height: 164px; display: flex; align-items: center; justify-content: center; }
+        .cf-card { position: absolute; width: 78%; max-width: 330px; height: 154px; border-radius: 16px; background: linear-gradient(135deg, #0f172a 0%, #0e7490 65%, #0891b2 100%); border: 1px solid var(--accent-border); padding: 16px; display: flex; align-items: center; cursor: pointer; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, box-shadow 0.45s ease; user-select: none; }
+        .cf-card.single-mode { position: relative; width: calc(100% - 28px); max-width: 100%; transform: none !important; opacity: 1 !important; box-shadow: 0 14px 30px var(--cyan-glow); }
+        .cf-info { width: 57%; padding-right: 6px; z-index: 2; }
+        .cf-kicker { display: inline-block; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #cffafe; margin-bottom: 4px; opacity: 0.9; }
+        .cf-info h3 { font-size: 1.14rem; font-weight: 900; line-height: 1.22; margin-bottom: 11px; color: #ffffff; }
+        .cf-btn { display: inline-block; background: var(--emerald); color: #050a14; font-size: 0.74rem; font-weight: 900; padding: 6px 13px; border-radius: 7px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35); }
+        .cf-pop-img { position: absolute; right: 12px; top: -20px; width: 114px; height: 142px; object-fit: contain; background: #ffffff; border: 2px solid #ffffff; border-radius: 14px; padding: 7px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65); z-index: 3; }
+
+        .cf-controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
+        .cf-nav { width: 28px; height: 28px; border-radius: 50%; background: var(--card); color: var(--cyan-light); border: 1px solid var(--border); font-size: 0.95rem; font-weight: 900; cursor: pointer; }
+        .cf-dots { display: flex; gap: 6px; }
+        .cf-dot { width: 6px; height: 6px; border-radius: 99px; background: #334155; transition: all 0.3s ease; cursor: pointer; }
+        .cf-dot.active { width: 20px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+
+        /* #9 Coupon Ticket Cutout (Auto Bank Color Matched) */
+        .coupon-wrap { padding: 10px 14px 4px 14px; }
+        .coupon-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+        .coupon-track::-webkit-scrollbar { display: none; }
+        .coupon-card { position: relative; flex: 0 0 100%; width: 100%; min-height: 130px; border-radius: 14px; scroll-snap-align: center; display: flex; align-items: center; padding: 14px 18px; border: 1.5px dashed rgba(255, 255, 255, 0.48); color: #fff; text-decoration: none; overflow: hidden; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+        .coupon-shine { position: absolute; top: 0; left: 0; width: 40%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent); animation: shineSweep 4.2s infinite; pointer-events: none; }
+        .coupon-card::before, .coupon-card::after { content: ""; position: absolute; width: 22px; height: 22px; background: var(--bg); border-radius: 50%; top: 50%; transform: translateY(-50%); z-index: 4; }
+        .coupon-card::before { left: -12px; }
+        .coupon-card::after { right: -12px; }
+        .cp-left { flex: 1; padding-right: 10px; border-right: 1px dashed rgba(255, 255, 255, 0.45); min-width: 0; }
+        .cp-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .cp-bank { background: #fde047; color: #050a14; font-size: 0.67rem; font-weight: 900; padding: 2.5px 7px; border-radius: 4px; display: inline-block; white-space: nowrap; }
+        .cp-cat { font-size: 0.63rem; font-weight: 700; background: rgba(255, 255, 255, 0.22); padding: 2.5px 8px; border-radius: 10px; white-space: nowrap; }
+        .cp-left h3 { font-size: 0.94rem; font-weight: 800; margin-top: 7px; line-height: 1.28; }
+        .cp-left small { display: block; font-size: 0.65rem; color: rgba(255, 255, 255, 0.88); margin-top: 4px; }
+        .cp-right { padding-left: 12px; text-align: center; flex-shrink: 0; }
+        .cp-right span { background: #ffffff; color: #0f172a; font-size: 0.72rem; font-weight: 900; padding: 7px 11px; border-radius: 8px; display: inline-block; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+
+        /* Section Bar */
+        .section-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 8px 14px; }
+        .section-title-group { display: flex; align-items: center; gap: 8px; }
+        .section-bar h2 { font-size: 1.04rem; font-weight: 900; border-left: 3.5px solid var(--cyan); padding-left: 8px; letter-spacing: -0.2px; }
+        .count-pill { font-size: 0.68rem; font-weight: 700; color: var(--cyan-light); background: rgba(6, 182, 212, 0.12); border: 1px solid var(--accent-border); padding: 2px 8px; border-radius: 99px; }
+        .back-btn { background: var(--card); color: var(--cyan-light); border: 1px solid var(--border); padding: 6px 13px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+
+        /* Today Deals Banner */
+        .deals-hero-banner { margin: 12px 14px 8px 14px; background: linear-gradient(120deg, #0e7490 0%, #059669 100%); padding: 14px 16px; border-radius: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 6px 18px rgba(6, 182, 212, 0.18); }
+        .deals-hero-banner h2 { font-size: 1.1rem; font-weight: 900; letter-spacing: 0.5px; }
+        .deals-hero-banner p { font-size: 0.75rem; opacity: 0.94; margin-top: 2px; }
+        .update-bar { margin: 0 14px 4px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.71rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+        .update-bar strong { color: var(--cyan-light); }
+
+        /* Empty Deals State */
+        .empty-deals-box { margin: 16px 14px 24px 14px; background: var(--surface); border: 1px dashed var(--accent-border); border-radius: 14px; padding: 34px 20px; text-align: center; }
+        .empty-deals-box h3 { font-size: 1rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
+        .empty-deals-box p { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+        .empty-deals-btn { display: inline-block; background: var(--cyan); color: #050a14; font-size: 0.78rem; font-weight: 900; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; }
+
+        /* Product Cards */
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; padding: 6px 14px 20px 14px; }
+        .p-card { background: var(--card); border-radius: 12px; padding: 10px; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.18s ease, border-color 0.18s ease; }
+        .p-card:active { transform: scale(0.985); border-color: var(--cyan); }
+        .discount-tag { display: inline-block; background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; font-size: 0.66rem; font-weight: 900; padding: 2.5px 7px; border-radius: 4px; margin-bottom: 6px; align-self: flex-start; }
+        .p-img { width: 100%; height: 132px; object-fit: contain; background: #ffffff; border-radius: 9px; padding: 8px; margin-bottom: 8px; }
+        .p-title { font-size: 0.82rem; font-weight: 600; color: #f8fafc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.36; margin-bottom: 8px; }
+        .price-pill { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 7px; padding: 5px 8px; margin-bottom: 8px; }
+        .price-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+        .deal-price { font-size: 1.04rem; font-weight: 900; color: var(--emerald); }
+        .mrp-price { font-size: 0.74rem; color: var(--muted); text-decoration: line-through; }
+        .price-note { font-size: 0.59rem; color: var(--muted); }
+        .cta-btn { display: block; text-align: center; background: linear-gradient(135deg, #06b6d4, #22d3ee); color: #050a14; font-weight: 900; font-size: 0.78rem; padding: 9px 6px; border-radius: 8px; text-decoration: none; box-shadow: 0 3px 10px rgba(6, 182, 212, 0.25); }
+
+        .status-msg { text-align: center; padding: 40px 16px; color: var(--muted); }
+
+        /* Footer */
+        footer { background: #030711; color: var(--muted); padding: 28px 18px 22px 18px; margin-top: 20px; border-top: 1px solid var(--border); font-size: 0.76rem; line-height: 1.6; }
+        .footer-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+        .footer-brand { font-size: 1.25rem; font-weight: 900; color: #fff; }
+        .footer-brand span { color: var(--cyan); }
+        .footer-nav { display: flex; gap: 14px; flex-wrap: wrap; }
+        .footer-nav button { background: none; border: none; color: #e2e8f0; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+        .footer-nav button:hover { color: var(--cyan-light); }
+        .footer-disclosure { background: rgba(17, 29, 51, 0.65); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.71rem; color: #cbd5e1; }
+        .footer-copy { text-align: center; border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14px; font-size: 0.71rem; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 250; align-items: center; justify-content: center; padding: 16px; }
+        .modal.open { display: flex; }
+        .modal-box { background: var(--surface); color: #fff; border: 1px solid var(--border); width: 100%; max-width: 400px; border-radius: 12px; padding: 18px; }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+        .modal-close { background: var(--card); border: 1px solid var(--border); color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="top-bar">
+            <button class="menu-btn" onclick="toggleDrawer(true)" aria-label="Open Menu">☰</button>
+            <a href="#" class="brand" onclick="switchMode('foryou'); return false;">Tapse<span>Buy</span></a>
+            <a href="https://youtube.com/@tapsebuy?si=z4YcVBTFW0SpjPOw" target="_blank" rel="noopener" class="yt-btn" aria-label="YouTube Channel">
+                <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            </a>
+        </div>
+        <div class="search-wrap">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+                <input type="text" id="searchInput" placeholder="Search products, gadgets, deals..." onkeyup="handleSearch()">
+                <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">✕</button>
+            </div>
+        </div>
+        <div class="mode-tabs">
+            <button class="mode-tab" id="tab-deals" onclick="switchMode('deals')">Today Deals</button>
+            <button class="mode-tab active" id="tab-foryou" onclick="switchMode('foryou')">For You</button>
+        </div>
+    </header>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+    <aside class="drawer" id="drawer">
+        <div class="drawer-head"><span>Tapse<b>Buy</b></span><button class="drawer-close" onclick="toggleDrawer(false)">✕</button></div>
+        <ul class="drawer-list">
+            <li><button class="drawer-item" onclick="toggleDrawer(false); switchMode('foryou');">Home</button></li>
+            <li><button class="drawer-item" onclick="toggleDrawer(false); switchMode('deals');">Today Deals</button></li>
+            <li><button class="drawer-item" onclick="toggleCatDropdown()"><span>Categories</span><span id="catArrow">▼</span></button><div class="sub-cat-list" id="drawerCatList"></div></li>
+            <li><button class="drawer-item" onclick="toggleDrawer(false); openInfoModal('disclosure');">Affiliate Disclosure</button></li>
+            <li><button class="drawer-item" onclick="toggleDrawer(false); scrollToFooter();">About &amp; Policies</button></li>
+        </ul>
+        <div class="drawer-foot">TapseBuy Curated Product Discovery</div>
+    </aside>
+
+    <main id="appContent"><div class="status-msg">Loading TapseBuy store...</div></main>
+
+    <footer id="footerSection">
+        <div class="footer-top">
+            <div class="footer-brand">Tapse<span>Buy</span></div>
+            <div class="footer-nav">
+                <button onclick="openInfoModal('about')">About Us</button>
+                <button onclick="openInfoModal('contact')">Contact</button>
+                <button onclick="openInfoModal('privacy')">Privacy Policy</button>
+                <button onclick="openInfoModal('disclosure')">Disclosure</button>
+            </div>
+        </div>
+        <div class="footer-disclosure" id="footerNote">
+            <strong>Amazon Associates Disclosure:</strong> As an Amazon Associate, TapseBuy earns from qualifying purchases at no additional cost to you. Product prices, discounts, and availability are accurate as of the time posted and are subject to change; please verify the final price on Amazon.in before purchasing.
+        </div>
+        <div class="footer-copy">© 2026 TapseBuy. All rights reserved.</div>
+    </footer>
+
+    <div class="modal" id="infoModal" onclick="if(event.target.id==='infoModal') closeInfoModal()">
+        <div class="modal-box">
+            <div class="modal-head"><h3 id="modalTitle">Information</h3><button class="modal-close" onclick="closeInfoModal()">✕</button></div>
+            <p id="modalBody" style="font-size:0.84rem; line-height:1.65; color:#cbd5e1;"></p>
+        </div>
+    </div>
+
+    <script>
+        const SHEET_ID = "1_OUOH_Yjut4Ag1NaQHZ_cJtfp5kKMAIAGRgFlA2qccA";
+        const gvizUrl = (tab) => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(tab)}`;
+        let store = { foryou: [], categories: [], catProducts: [], deals: [], dealsUpdatedAt: "", bankOffers: [] };
+        let currentMode = 'foryou', selectedCategory = null, slideTimer = null, cfIndex = 0, cpIndex = 0;
+
+        async function fetchTab(tabName, optional = false) {
+            try { const res = await fetch(gvizUrl(tabName)), text = await res.text(), json = JSON.parse(text.substring(47).slice(0, -2)); return json.status === "error" ? [] : (json.table.rows || []); }
+            catch (e) { if (optional) return []; throw e; }
+        }
+        function cellVal(cells, idx) {
+            if (!cells || !cells[idx]) return "";
+            if (cells[idx].f) return cells[idx].f.toString().trim();
+            return (cells[idx].v !== null && cells[idx].v !== undefined) ? cells[idx].v.toString().trim() : "";
+        }
+        function isHeaderRow(val) { return ["category", "name", "title", "type", "slider", "discount", "bank"].includes(val.toLowerCase()); }
+
+        /* Auto Bank Brand Theme Matcher */
+        function getBankTheme(bankName) {
+            const b = bankName.toLowerCase();
+            if (b.includes("sbi")) return { grad: "linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%)", pillBg: "#ffffff", pillText: "#1e3a8a" };
+            if (b.includes("icici")) return { grad: "linear-gradient(135deg, #9a3412 0%, #ea580c 100%)", pillBg: "#fef08a", pillText: "#7c2d12" };
+            if (b.includes("hdfc")) return { grad: "linear-gradient(135deg, #1e3a8a 0%, #b91c1c 100%)", pillBg: "#ffffff", pillText: "#1e3a8a" };
+            if (b.includes("axis")) return { grad: "linear-gradient(135deg, #881337 0%, #be185d 100%)", pillBg: "#fde047", pillText: "#881337" };
+            if (b.includes("kotak")) return { grad: "linear-gradient(135deg, #991b1b 0%, #1e40af 100%)", pillBg: "#ffffff", pillText: "#991b1b" };
+            if (b.includes("amazon")) return { grad: "linear-gradient(135deg, #0f172a 0%, #b45309 100%)", pillBg: "#facc15", pillText: "#0f172a" };
+            return { grad: "linear-gradient(135deg, #064e3b 0%, #059669 100%)", pillBg: "#fde047", pillText: "#050a14" };
+        }
+
+        async function initApp() {
+            try {
+                const [prodRows, catRows, catProdRows, dealRows, bankRows] = await Promise.all([
+                    fetchTab("product"), fetchTab("Category"), fetchTab("Category Wise Product"), fetchTab("Today Deals"), fetchTab("Bank Offers", true)
+                ]);
+                store.foryou = prodRows.map(r => {
+                    const c = r.c, col0 = cellVal(c, 0), col2 = cellVal(c, 2), is5 = col2 && cellVal(c, 3).startsWith("http");
+                    const name = is5 ? col2 : col0, image = is5 ? cellVal(c, 3) : cellVal(c, 1), link = is5 ? cellVal(c, 4) : cellVal(c, 2);
+                    if (!name || isHeaderRow(name) || isHeaderRow(col0)) return null;
+                    return { name, image: image || "https://placehold.co/200x200?text=Product", link: link || "https://www.amazon.in/" };
+                }).filter(Boolean);
+                store.categories = catRows.map(r => {
+                    const c = r.c, name = cellVal(c, 0), image = cellVal(c, 1), order = parseInt(cellVal(c, 2)) || 99;
+                    if (!name || isHeaderRow(name)) return null;
+                    return { name, image: image || "https://placehold.co/200x200?text=Category", order };
+                }).filter(Boolean).sort((a, b) => a.order - b.order);
+                store.catProducts = catProdRows.map(r => {
+                    const c = r.c, category = cellVal(c, 0), name = cellVal(c, 1), image = cellVal(c, 2), link = cellVal(c, 3);
+                    if (!category || !name || isHeaderRow(category) || isHeaderRow(name)) return null;
+                    return { category, name, image: image || "https://placehold.co/200x200?text=Product", link: link || "https://www.amazon.in/" };
+                }).filter(Boolean);
+                store.deals = dealRows.map(r => {
+                    const c = r.c, col0 = cellVal(c, 0);
+                    if (!col0 || isHeaderRow(col0) || col0.toLowerCase() === "banner") return null;
+                    if (col0.toLowerCase() === "deal") {
+                        const name = cellVal(c, 1), discount = cellVal(c, 2), image = cellVal(c, 3), link = cellVal(c, 4), updated = cellVal(c, 5);
+                        if (updated && !store.dealsUpdatedAt) store.dealsUpdatedAt = updated;
+                        return name ? { name, discount, mrp: "", price: "", image: image || "https://placehold.co/200x200?text=Deal", link: link || "https://www.amazon.in/" } : null;
+                    }
+                    const name = col0, discount = cellVal(c, 1), mrp = cellVal(c, 2), price = cellVal(c, 3), image = cellVal(c, 4), link = cellVal(c, 5), updated = cellVal(c, 6);
+                    if (updated && !store.dealsUpdatedAt) store.dealsUpdatedAt = updated;
+                    return { name, discount, mrp, price, image: image || "https://placehold.co/200x200?text=Deal", link: link || "https://www.amazon.in/" };
+                }).filter(Boolean);
+                store.bankOffers = bankRows.map(r => {
+                    const c = r.c, bank = cellVal(c, 0), discount = cellVal(c, 1), maxCap = cellVal(c, 2), minOrder = cellVal(c, 3), category = cellVal(c, 4), status = cellVal(c, 5).toUpperCase(), link = cellVal(c, 6) || "https://www.amazon.in/";
+                    if (!bank || isHeaderRow(bank) || status !== "ON") return null;
+                    return { bank, discount, maxCap, minOrder, category, link };
+                }).filter(Boolean);
+                document.getElementById("drawerCatList").innerHTML = store.categories.map(cat => `<button class="sub-cat-btn" onclick="openCategoryPage('${cat.name.replace(/'/g, "\\'")}')">${cat.name}</button>`).join("");
+                renderView();
+            } catch (err) { document.getElementById("appContent").innerHTML = `<div class="status-msg">Unable to load store data. Please check your connection.</div>`; }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode; selectedCategory = null; document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").classList.remove("show");
+            document.getElementById("tab-deals").classList.toggle("active", mode === "deals");
+            document.getElementById("tab-foryou").classList.toggle("active", mode === "foryou");
+            document.getElementById("footerNote").innerHTML = mode === "deals"
+                ? `<strong>Deal &amp; Pricing Disclaimer:</strong> As an Amazon Associate, TapseBuy earns from qualifying purchases. Prices, discounts, and bank card offers shown on Today Deals reflect details at the time of last update and may change anytime on Amazon.in.`
+                : `<strong>Amazon Associates Disclosure:</strong> As an Amazon Associate, TapseBuy earns from qualifying purchases at no additional cost to you. Product prices, discounts, and availability are accurate as of the time posted and are subject to change; please verify the final price on Amazon.in before purchasing.`;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            renderView();
+        }
+        function openCategoryPage(catName) {
+            toggleDrawer(false); currentMode = "category"; selectedCategory = catName; document.getElementById("searchInput").value = "";
+            document.getElementById("clearSearchBtn").classList.remove("show");
+            document.getElementById("tab-deals").classList.remove("active"); document.getElementById("tab-foryou").classList.remove("active");
+            window.scrollTo({ top: 0, behavior: "smooth" }); renderView();
+        }
+        function initCoverflow() {
+            if (slideTimer) clearInterval(slideTimer);
+            const vp = document.getElementById("cfCatVp"), dotsBox = document.getElementById("cfCatDots");
+            if (!vp) return;
+            const cards = Array.from(vp.children), total = cards.length;
+            if (total <= 1) return;
+            cfIndex = 0; let paused = false, startX = 0;
+            const layout = () => {
+                cards.forEach((card, i) => {
+                    let offset = i - cfIndex;
+                    if (offset > total / 2) offset -= total;
+                    if (offset < -total / 2) offset += total;
+                    if (offset === 0) { card.style.transform = `translateX(0%) scale(1) rotateY(0deg)`; card.style.zIndex = 10; card.style.opacity = 1; card.style.boxShadow = `0 14px 30px rgba(6,182,212,0.28)`; }
+                    else if (offset === -1) { card.style.transform = `translateX(-62%) scale(0.82) rotateY(22deg)`; card.style.zIndex = 5; card.style.opacity = 0.65; }
+                    else if (offset === 1) { card.style.transform = `translateX(62%) scale(0.82) rotateY(-22deg)`; card.style.zIndex = 5; card.style.opacity = 0.65; }
+                    else { card.style.transform = `translateX(${offset * 80}%) scale(0.65)`; card.style.zIndex = 1; card.style.opacity = 0; }
+                });
+                if (dotsBox) Array.from(dotsBox.children).forEach((d, i) => d.classList.toggle('active', i === cfIndex));
+            };
+            window.cfMove = (dir) => { paused = true; cfIndex = (cfIndex + dir + total) % total; layout(); };
+            window.cfJump = (i) => { paused = true; cfIndex = i; layout(); };
+            vp.addEventListener('touchstart', e => { paused = true; startX = e.touches[0].clientX; }, { passive: true });
+            vp.addEventListener('touchend', e => { const diff = e.changedTouches[0].clientX - startX; if (Math.abs(diff) > 35) { cfIndex = (cfIndex + (diff < 0 ? 1 : -1) + total) % total; layout(); } });
+            layout();
+            slideTimer = setInterval(() => { if (!paused) { cfIndex = (cfIndex + 1) % total; layout(); } }, 3800);
+        }
+        function initCouponTrack() {
+            if (slideTimer) clearInterval(slideTimer);
+            const trk = document.getElementById("couponTrack"), dotsBox = document.getElementById("couponDots");
+            if (!trk || trk.children.length <= 1) return;
+            const total = trk.children.length, dots = dotsBox ? Array.from(dotsBox.children) : [];
+            cpIndex = 0; let paused = false;
+            trk.addEventListener('scroll', () => { cpIndex = Math.round(trk.scrollLeft / trk.offsetWidth); dots.forEach((d, i) => d.classList.toggle('active', i === cpIndex)); }, { passive: true });
+            trk.addEventListener('touchstart', () => paused = true, { passive: true });
+            window.cpMove = (dir) => { paused = true; cpIndex = (cpIndex + dir + total) % total; trk.scrollTo({ left: cpIndex * trk.offsetWidth, behavior: 'smooth' }); };
+            window.cpJump = (i) => { paused = true; cpIndex = i; trk.scrollTo({ left: cpIndex * trk.offsetWidth, behavior: 'smooth' }); };
+            slideTimer = setInterval(() => { if (!paused) { cpIndex = (cpIndex + 1) % total; trk.scrollTo({ left: cpIndex * trk.offsetWidth, behavior: 'smooth' }); } }, 4000);
+        }
+        function renderCards(items, isDeal = false) {
+            if (!items.length) return `<div class="status-msg">No products found.</div>`;
+            return `<div class="product-grid">` + items.map(p => `
+                <div class="p-card">
+                    <div>
+                        ${isDeal && p.discount ? `<span class="discount-tag">${p.discount}</span>` : ""}
+                        <img src="${p.image}" alt="${p.name}" class="p-img" loading="lazy">
+                        <div class="p-title">${p.name}</div>
+                    </div>
+                    <div>
+                        ${isDeal && (p.price || p.mrp) ? `<div class="price-pill"><div class="price-row">${p.price ? `<span class="deal-price">${p.price}</span>` : ""}${p.mrp ? `<span class="mrp-price">${p.mrp}</span>` : ""}</div><div class="price-note">*As of last update</div></div>` : ""}
+                        <a href="${p.link}" target="_blank" rel="nofollow noopener" class="cta-btn">${isDeal ? "Grab Deal →" : "Buy on Amazon →"}</a>
+                    </div>
+                </div>`).join("") + `</div>`;
+        }
+        function renderView() {
+            const main = document.getElementById("appContent");
+            if (currentMode === "foryou") {
+                const single = store.categories.length === 1;
+                const heroHTML = store.categories.length ? `<section class="cf-stage"><div class="cf-viewport" id="cfCatVp" style="${single ? 'height:auto;' : ''}">${store.categories.map((cat, i) => `<div class="cf-card ${single ? 'single-mode' : ''}" onclick="if(${single} || cfIndex===${i}) openCategoryPage('${cat.name.replace(/'/g, "\\'")}'); else cfJump(${i});"><div class="cf-info"><span class="cf-kicker">Category</span><h3>${cat.name}</h3><span class="cf-btn">Explore →</span></div><img src="${cat.image}" alt="${cat.name}" class="cf-pop-img"></div>`).join("")}</div>${!single ? `<div class="cf-controls"><button class="cf-nav" onclick="cfMove(-1)">‹</button><div class="cf-dots" id="cfCatDots">${store.categories.map((_, i) => `<span class="cf-dot ${i === 0 ? 'active' : ''}" onclick="cfJump(${i})"></span>`).join("")}</div><button class="cf-nav" onclick="cfMove(1)">›</button></div>` : ""}</section>` : "";
+                main.innerHTML = `${heroHTML}<div class="section-bar"><div class="section-title-group"><h2>For You</h2><span class="count-pill">${store.foryou.length} Items</span></div></div>${renderCards(store.foryou, false)}`;
+                initCoverflow();
+            } else if (currentMode === "category") {
+                if (slideTimer) clearInterval(slideTimer);
+                const items = store.catProducts.filter(p => p.category.toLowerCase() === selectedCategory.toLowerCase());
+                main.innerHTML = `<div class="section-bar"><div class="section-title-group"><h2>${selectedCategory}</h2><span class="count-pill">${items.length}</span></div><button class="back-btn" onclick="switchMode('foryou')">← Back</button></div>${renderCards(items, false)}`;
+            } else if (currentMode === "deals") {
+                const multiBank = store.bankOffers.length > 1;
+                const bankHTML = store.bankOffers.length ? `<section class="coupon-wrap"><div class="coupon-track" id="couponTrack">${store.bankOffers.map(b => {
+                    const theme = getBankTheme(b.bank);
+                    return `<a href="${b.link}" target="_blank" rel="nofollow noopener" class="coupon-card" style="background:${theme.grad};">
+                        <div class="coupon-shine"></div>
+                        <div class="cp-left">
+                            <div class="cp-tags">
+                                <span class="cp-bank" style="background:${theme.pillBg}; color:${theme.pillText};">💳 ${b.bank}</span>
+                                ${b.category ? `<span class="cp-cat">${b.category}</span>` : ""}
+                            </div>
+                            <h3>${b.discount}${b.maxCap ? ` (${b.maxCap})` : ""}</h3>
+                            <small>${b.minOrder ? `${b.minOrder} • ` : ""}T&amp;C Apply on Amazon.in*</small>
+                        </div>
+                        <div class="cp-right"><span>Check Deals →</span></div>
+                    </a>`;
+                }).join("")}</div>${multiBank ? `<div class="cf-controls"><button class="cf-nav" onclick="cpMove(-1)">‹</button><div class="cf-dots" id="couponDots">${store.bankOffers.map((_, i) => `<span class="cf-dot ${i === 0 ? 'active' : ''}" onclick="cpJump(${i})"></span>`).join("")}</div><button class="cf-nav" onclick="cpMove(1)">›</button></div>` : ""}</section>` : "";
+
+                if (!store.deals.length) {
+                    main.innerHTML = `
+                        <div class="deals-hero-banner"><h2>TODAY'S BEST DEALS</h2><p>Handpicked Daily Discounts &amp; Limited-Time Offers*</p></div>
+                        ${bankHTML}
+                        <div class="empty-deals-box">
+                            <h3>No Active Deals Right Now</h3>
+                            <p>New daily deals are updated soon. Meanwhile, explore trending finds on For You!</p>
+                            <button class="empty-deals-btn" onclick="switchMode('foryou')">Explore For You →</button>
+                        </div>`;
+                } else {
+                    const timeText = store.dealsUpdatedAt ? `Last Updated: <strong>${store.dealsUpdatedAt}</strong>` : `Updated Daily`;
+                    main.innerHTML = `<div class="deals-hero-banner"><h2>TODAY'S BEST DEALS</h2><p>Handpicked Daily Discounts &amp; Limited-Time Offers*</p></div><div class="update-bar"><span>🕒 ${timeText}</span><span>*Verify live price on Amazon.in</span></div>${bankHTML}<div class="section-bar"><div class="section-title-group"><h2>Active Deals</h2><span class="count-pill">${store.deals.length} Deals</span></div></div>${renderCards(store.deals, true)}`;
+                }
+                initCouponTrack();
+            }
+        }
+        function handleSearch() {
+            const input = document.getElementById("searchInput"), q = input.value.toLowerCase().trim();
+            document.getElementById("clearSearchBtn").classList.toggle("show", q.length > 0);
+            if (!q) { renderView(); return; }
+            if (slideTimer) clearInterval(slideTimer);
+            const seen = new Set(), matches = [...store.foryou, ...store.catProducts, ...store.deals].filter(item => { const k = item.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return k.includes(q) || (item.category && item.category.toLowerCase().includes(q)); });
+            document.getElementById("appContent").innerHTML = `<div class="section-bar"><div class="section-title-group"><h2>Search Results</h2><span class="count-pill">${matches.length}</span></div></div>${renderCards(matches, false)}`;
+        }
+        function clearSearch() { document.getElementById("searchInput").value = ""; document.getElementById("clearSearchBtn").classList.remove("show"); renderView(); }
+        function toggleDrawer(open) { document.getElementById("drawer").classList.toggle("open", open); document.getElementById("drawerOverlay").classList.toggle("open", open); }
+        function toggleCatDropdown() { const l = document.getElementById("drawerCatList"), a = document.getElementById("catArrow"); a.innerText = l.classList.toggle("open") ? "▲" : "▼"; }
+        function scrollToFooter() { document.getElementById("footerSection").scrollIntoView({ behavior: "smooth" }); }
+        function openInfoModal(type) {
+            const t = document.getElementById("modalTitle"), b = document.getElementById("modalBody");
+            if (type === "about") { t.innerText = "About TapseBuy"; b.innerText = "TapseBuy is a curated product discovery platform helping shoppers find trending gadgets, home essentials, and verified daily deals on Amazon India."; }
+            else if (type === "contact") { t.innerText = "Contact Us"; b.innerText = "Have a question or deal suggestion? Connect with us anytime via our official YouTube channel @TapSeBuy."; }
+            else if (type === "disclosure") { t.innerText = "Affiliate Disclosure"; b.innerText = "TapseBuy is a participant in the Amazon Associates Program, an affiliate advertising program designed to provide a means for sites to earn advertising fees by advertising and linking to Amazon.in."; }
+            else { t.innerText = "Privacy Policy"; b.innerText = "TapseBuy respects your privacy and does not collect personal or payment information. Clicking any product link redirects you directly to Amazon.in."; }
+            document.getElementById("infoModal").classList.add("open");
+        }
+        function closeInfoModal() { document.getElementById("infoModal").classList.remove("open"); }
+        initApp();
+    </script>
+</body>
+</html>
 
